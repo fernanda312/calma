@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin CALMA</title>
+<style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#FCF6EC;color:#27221A;margin:0;padding:20px}main{max-width:900px;margin:auto}section{background:#fff;border:1px solid #e5dac6;border-radius:18px;padding:20px;margin:18px 0}input,textarea,select{width:100%;padding:11px;border:1px solid #d8cbb4;border-radius:10px;margin:6px 0 12px}button{background:#27221A;color:#FCF6EC;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;margin:4px 4px 4px 0}img{max-width:180px;border-radius:12px;display:block;margin:8px 0}.row{border-top:1px solid #eee;padding:12px 0}</style></head>
+<body><main><h1>Admin CALMA</h1><p>Edite tudo. Imagens sempre por ficheiro, nunca por link. Guarda no aparelho até ligar o Supabase.</p>
+<section><h2>Textos e contacto</h2><div id="textos"></div><button onclick="guardar()">Guardar textos</button></section>
+<section><h2>Imagens</h2><div id="imgs"></div></section>
+<section><h2>Sessões</h2><div id="sessoes"></div><button onclick="novaSessao()">Nova sessão</button></section>
+<section><h2>Pedidos</h2><div id="pedidos"></div></section>
+<section><h2>Clientes</h2><div id="clientes"></div></section>
+<section><h2>Chat</h2><div id="chat"></div><textarea id="resposta" placeholder="Resposta da loja"></textarea><button onclick="responder()">Responder</button></section>
+</main><script>
+const DEF={marca:"CALMA",whatsapp:"84 000 0000",horario:"Segunda a sábado, 08:00–20:00",heroEyebrow:"Spa e sauna a vapor",heroTitulo:"Melhore a saúde enquanto relaxa",heroTexto:"Calor húmido e momentos de quietude para reiniciar corpo, mente e músculos.",beneficiosTitulo:"O calor húmido que reinicia corpo, mente e músculos",seguroTitulo:"Pensado para o seu conforto, sem complicações",durarTitulo:"Um ritual de bem-estar para repetir",durarTexto:"Sessões regulares, ambiente sereno e madeira natural. Entre, respire e saia renovado.",primeiraTitulo:"Experimente sem pressa",primeiraTexto:"Na primeira visita mostramos tudo com calma e ajustamos a sessão ao seu ritmo.",contactoTitulo:"Fale connosco",imagens:{hero:"assets/hero.jpg",spa1:"assets/spa1.jpg",escolha:"assets/escolha.jpg"},beneficios:[],vantagens:[],sessoes:[{nome:"Sessão Essencial",cat:"Sauna",preco:850,desc:"30 minutos de sauna a vapor para relaxar e respirar.",img:"assets/spa1.jpg"},{nome:"Sessão Profunda",cat:"Sauna",preco:1400,desc:"60 minutos de sauna a vapor com aromaterapia.",img:"assets/spa2.jpg"},{nome:"Ritual CALMA",cat:"Rituais",preco:2200,desc:"Sauna, pausa com chá e massagem relaxante curta.",img:"assets/beneficio3.jpg"},{nome:"Sessão a Dois",cat:"Rituais",preco:2600,desc:"60 minutos para duas pessoas, em ambiente reservado.",img:"assets/escolha.jpg"}]};
+let C;try{C={...DEF,...JSON.parse(localStorage.getItem("calma_content")||"{}")}}catch(e){C=DEF}
+if(!C.sessoes||!C.sessoes.length)C.sessoes=DEF.sessoes;
+const campos=["marca","whatsapp","horario","heroEyebrow","heroTitulo","heroTexto","beneficiosTitulo","seguroTitulo","durarTitulo","durarTexto","primeiraTitulo","primeiraTexto","contactoTitulo"];
+document.getElementById("textos").innerHTML=campos.map(k=>`<label>${k}</label><textarea id="f-${k}" rows="2">${C[k]||""}</textarea>`).join("");
+document.getElementById("imgs").innerHTML=Object.keys(C.imagens).map(k=>`<div class="row"><b>${k}</b><img src="${C.imagens[k]}"><input type="file" accept="image/*" onchange="trocarImg('${k}',this)"></div>`).join("");
+function salvar(){localStorage.setItem("calma_content",JSON.stringify(C))}
+function guardar(){campos.forEach(k=>C[k]=document.getElementById("f-"+k).value);salvar();alert("Guardado.")}
+function trocarImg(k,input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{C.imagens[k]=r.result;salvar();location.reload()};r.readAsDataURL(f)}
+function renderSessoes(){document.getElementById("sessoes").innerHTML=C.sessoes.map((s,i)=>`<div class="row"><img src="${s.img}"><input value="${s.nome}" onchange="C.sessoes[${i}].nome=this.value;salvar()"><input value="${s.cat}" onchange="C.sessoes[${i}].cat=this.value;salvar()"><input type="number" value="${s.preco}" onchange="C.sessoes[${i}].preco=Number(this.value);salvar()"><textarea onchange="C.sessoes[${i}].desc=this.value;salvar()">${s.desc}</textarea><input type="file" accept="image/*" onchange="fotoSessao(${i},this)"><button onclick="C.sessoes.splice(${i},1);salvar();renderSessoes()">Apagar</button></div>`).join("")}
+function fotoSessao(i,input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{C.sessoes[i].img=r.result;salvar();renderSessoes()};r.readAsDataURL(f)}
+function novaSessao(){C.sessoes.push({nome:"Nova sessão",cat:"Sauna",preco:1000,desc:"Descrição",img:"assets/spa1.jpg"});salvar();renderSessoes()}
+renderSessoes();
+function lista(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]}}
+let pedidos=lista("calma_pedidos");
+document.getElementById("pedidos").innerHTML=pedidos.map((p,i)=>`<div class="row"><b>${p.nome}</b> · ${p.telefone}<br>${p.mensagem}<br><select onchange="pedidos[${i}].estado=this.value;localStorage.setItem('calma_pedidos',JSON.stringify(pedidos))">${["Novo","Confirmado","Concluído","Cancelado"].map(e=>`<option ${p.estado===e?"selected":""}>${e}</option>`).join("")}</select></div>`).join("")||"Sem pedidos.";
+document.getElementById("clientes").innerHTML=lista("calma_clientes").map(c=>`<div class="row"><b>${c.nome}</b> · ${c.telefone}</div>`).join("")||"Sem clientes.";
+function renderChat(){document.getElementById("chat").innerHTML=lista("calma_chat").map(m=>`<div class="row"><b>${m.de==="loja"?"Loja":(m.nome||"Cliente")}:</b> ${m.texto}</div>`).join("")||"Sem mensagens."}
+function responder(){const t=document.getElementById("resposta").value.trim();if(!t)return;const a=lista("calma_chat");a.push({de:"loja",texto:t,data:new Date().toISOString()});localStorage.setItem("calma_chat",JSON.stringify(a));document.getElementById("resposta").value="";renderChat()}
+renderChat();
+</script></body></html>
