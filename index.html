@@ -67,4 +67,4 @@ else $("#reservaMsg").textContent="Reserva registada. Vamos confirmar consigo em
 function renderChat(){const a=JSON.parse(localStorage.getItem("calma_chat")||"[]");$("#msgs").innerHTML=a.map(m=>`<div class="msg ${m.de==="loja"?"loja":""}">${m.texto}</div>`).join("")||'<div class="msg">Olá! Como podemos ajudar?</div>'}
 renderChat();
 $("#formChat").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);guardar("calma_chat",{de:"cliente",nome:f.get("nome"),texto:f.get("texto"),data:new Date().toISOString()});e.target.reset();renderChat()};
-</script></body></html>
+</script></body></html><script src="supabase.js?v=1"></script>
